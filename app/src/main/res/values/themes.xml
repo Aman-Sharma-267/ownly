@@ -1,0 +1,7 @@
+<resources>
+    <color name="brand_green">#1B5E20</color>
+    <color name="icon_background">#E8F5E9</color>
+    <style name="Theme.Ownly" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

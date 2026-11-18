@@ -1,5 +1,10 @@
 package com.ownly.app.ui.nav
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -11,9 +16,14 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -31,7 +41,10 @@ import com.ownly.app.ui.screens.product.ProductDetailScreen
 import com.ownly.app.ui.screens.settings.SettingsScreen
 
 @Composable
-fun OwnlyApp() {
+fun OwnlyApp(
+    openProductId: String? = null,
+    onOpenProductHandled: () -> Unit = {},
+) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val user by app.authRepository.authState()
         .collectAsStateWithLifecycle(initialValue = app.authRepository.currentUser())
@@ -41,9 +54,19 @@ fun OwnlyApp() {
         return
     }
 
+    RequestNotificationPermission()
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    // Notification tap → open the product it refers to.
+    LaunchedEffect(openProductId, user) {
+        if (openProductId != null) {
+            navController.navigate(Routes.productDetail(openProductId))
+            onOpenProductHandled()
+        }
+    }
 
     val topLevelRoutes = setOf(Routes.HOME, Routes.CASES, Routes.SETTINGS)
 
@@ -138,6 +161,28 @@ fun OwnlyApp() {
                     onBack = { navController.popBackStack() },
                 )
             }
+        }
+    }
+}
+
+/** Ask once for the Android 13+ notification permission used by warranty reminders. */
+@Composable
+private fun RequestNotificationPermission() {
+    if (Build.VERSION.SDK_INT < 33) return
+    val context = LocalContext.current
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* Denial is fine; reminders simply stay silent. */ }
+
+    LaunchedEffect(Unit) {
+        val granted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted && !asked) {
+            asked = true
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

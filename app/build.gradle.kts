@@ -38,6 +38,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -61,6 +62,15 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.firebase:firebase-storage")
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck")
+    implementation("com.google.firebase:firebase-appcheck-debug")
+
+    // On-device invoice text recognition
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+
+    // Reminder scheduling
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
 
     // Images
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")

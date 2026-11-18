@@ -7,27 +7,52 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.firebase.auth.FirebaseUser
 import com.ownly.app.OwnlyApplication
-import com.ownly.app.data.repo.AuthRepository
+import com.ownly.app.data.prefs.SettingsStore
+import com.ownly.app.reminders.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val auth: AuthRepository) : ViewModel() {
+class SettingsViewModel(private val app: OwnlyApplication) : ViewModel() {
 
-    private val _user = MutableStateFlow(auth.currentUser())
+    private val store = SettingsStore(app)
+
+    private val _user = MutableStateFlow(app.authRepository.currentUser())
     val user: StateFlow<FirebaseUser?> = _user.asStateFlow()
+
+    private val _remindersEnabled = MutableStateFlow(store.remindersEnabled)
+    val remindersEnabled: StateFlow<Boolean> = _remindersEnabled.asStateFlow()
+
+    private val _leadDays = MutableStateFlow(store.leadDays)
+    val leadDays: StateFlow<Int> = _leadDays.asStateFlow()
+
+    fun setRemindersEnabled(enabled: Boolean) {
+        store.remindersEnabled = enabled
+        _remindersEnabled.value = enabled
+        if (enabled) ReminderScheduler.schedule(app) else ReminderScheduler.cancel(app)
+    }
+
+    fun setLeadDays(days: Int) {
+        store.leadDays = days
+        _leadDays.value = days
+    }
+
+    /** Runs the daily warranty check immediately (handy for demos). */
+    fun checkForRemindersNow() {
+        ReminderScheduler.runCheckNow(app)
+    }
 
     fun signOut() {
         viewModelScope.launch {
-            auth.signOut()
+            app.authRepository.signOut()
             _user.value = null
         }
     }
 
     companion object {
         fun factory(app: OwnlyApplication): ViewModelProvider.Factory = viewModelFactory {
-            initializer { SettingsViewModel(app.authRepository) }
+            initializer { SettingsViewModel(app) }
         }
     }
 }

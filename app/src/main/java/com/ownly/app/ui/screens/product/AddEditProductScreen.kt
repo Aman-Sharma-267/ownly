@@ -3,6 +3,13 @@ package com.ownly.app.ui.screens.product
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +36,7 @@ import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -75,9 +83,15 @@ fun AddEditProductScreen(
     onDone: () -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
+    val context = LocalContext.current
     val vm: AddEditProductViewModel =
         viewModel(key = productId ?: "new", factory = AddEditProductViewModel.factory(app, productId))
     val state by vm.uiState.collectAsStateWithLifecycle()
+
+    // ---- Scan invoice state ----
+    var showScanSource by rememberSaveable { mutableStateOf(false) }
+    var showCameraDenied by rememberSaveable { mutableStateOf(false) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
     // Launchers
     val photoPicker = rememberLauncherForActivityResult(
@@ -89,6 +103,24 @@ fun AddEditProductScreen(
     val cardPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(vm::setWarrantyCard)
     }
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let(vm::scanInvoice)
+    }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        val uri = pendingCameraUri
+        pendingCameraUri = null
+        if (success && uri != null) vm.scanInvoice(uri)
+    }
+
+    fun startCamera() {
+        val uri = createScanUri(context)
+        pendingCameraUri = uri
+        cameraLauncher.launch(uri)
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted -> if (granted) startCamera() else showCameraDenied = true }
 
     // Date pickers
     var showPurchasePicker by rememberSaveable { mutableStateOf(false) }
@@ -128,10 +160,9 @@ fun AddEditProductScreen(
                 .imePadding()
                 .padding(horizontal = 16.dp),
         ) {
-            // ---- Scan invoice (wired up in Part 2) ----
+            // ---- Scan invoice ----
             FilledTonalButton(
-                onClick = {},
-                enabled = false,
+                onClick = { showScanSource = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp)
@@ -142,7 +173,7 @@ fun AddEditProductScreen(
                 Text("Scan Invoice")
             }
             Text(
-                "Point at your invoice — we'll fill in the details for you. Arrives in the next update.",
+                "Point at your invoice — we'll read the text and fill in the details. You confirm before anything is saved.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
@@ -318,6 +349,62 @@ fun AddEditProductScreen(
             dismissButton = { TextButton({ showWarrantyPicker = false }) { Text("Cancel") } },
         ) { DatePicker(state = warrantyPickerState) }
     }
+
+    // ---- Scan flow ----
+    if (showScanSource) {
+        ScanSourceSheet(
+            onDismiss = { showScanSource = false },
+            onCamera = {
+                showScanSource = false
+                val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+                if (granted) startCamera() else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            },
+            onGallery = {
+                showScanSource = false
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
+        )
+    }
+
+    if (state.scanning) {
+        ScanProgressDialog(state.scanStage)
+    }
+
+    state.scanDraft?.let { draft ->
+        InvoiceReviewSheet(
+            draft = draft,
+            onDismiss = vm::dismissScan,
+            onConfirm = vm::applyDraft,
+        )
+    }
+
+    state.scanError?.let { error ->
+        AlertDialog(
+            onDismissRequest = vm::dismissScanError,
+            title = { Text("Couldn't read the invoice") },
+            text = { Text(error) },
+            confirmButton = { TextButton({ vm.dismissScanError() }) { Text("OK") } },
+        )
+    }
+
+    if (showCameraDenied) {
+        AlertDialog(
+            onDismissRequest = { showCameraDenied = false },
+            title = { Text("Camera permission needed") },
+            text = { Text("Ownly needs the camera to photograph an invoice. You can also choose an existing picture from the gallery.") },
+            confirmButton = { TextButton({ showCameraDenied = false }) { Text("OK") } },
+        )
+    }
+}
+
+/** Temporary file the camera writes the invoice photo into. */
+private fun createScanUri(context: Context): Uri {
+    val dir = File(context.cacheDir, "scans").apply { mkdirs() }
+    val file = File(dir, "invoice_${System.currentTimeMillis()}.jpg")
+    return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
 
 @Composable

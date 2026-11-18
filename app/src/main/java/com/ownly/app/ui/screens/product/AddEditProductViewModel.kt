@@ -7,14 +7,18 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.google.firebase.firestore.Query
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.data.ai.InvoiceDraft
+import com.ownly.app.data.ai.InvoiceParseResult
+import com.ownly.app.data.ai.InvoiceParser
 import com.ownly.app.data.model.Attachment
 import com.ownly.app.data.model.Product
+import com.ownly.app.data.ocr.InvoiceTextReader
 import com.ownly.app.data.repo.LocalFile
 import com.ownly.app.data.repo.ProductRepository
+import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.UUID
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +42,11 @@ data class FormState(
     val existingInvoice: Attachment? = null,
     val existingWarrantyCard: Attachment? = null,
     val removed: List<Attachment> = emptyList(),
+    // Scan flow
+    val scanning: Boolean = false,
+    val scanStage: String? = null,
+    val scanError: String? = null,
+    val scanDraft: InvoiceDraft? = null,
     // Meta
     val createdAt: Long = 0L,
     val loading: Boolean = false,
@@ -55,6 +64,8 @@ class AddEditProductViewModel(
 ) : ViewModel() {
 
     private val repo: ProductRepository = app.productRepository
+    private val textReader: InvoiceTextReader = app.invoiceTextReader
+    private val parser: InvoiceParser = app.invoiceParser
 
     private val _uiState = MutableStateFlow(FormState(loading = productId != null))
     val uiState: StateFlow<FormState> = _uiState.asStateFlow()
@@ -116,11 +127,22 @@ class AddEditProductViewModel(
     }
 
     fun setInvoice(uri: Uri?) = _uiState.update { state ->
-        if (uri == null) state else state.copy(newInvoice = LocalFile(uri, displayName(uri), Product.KIND_INVOICE, mimeFor(uri)))
+        if (uri == null) return@update state
+        state.copy(
+            newInvoice = LocalFile(uri, displayName(uri), Product.KIND_INVOICE, mimeFor(uri)),
+            // A replacement: the old attachment must not be saved as well.
+            existingInvoice = null,
+            removed = state.removed + listOfNotNull(state.existingInvoice),
+        )
     }
 
     fun setWarrantyCard(uri: Uri?) = _uiState.update { state ->
-        if (uri == null) state else state.copy(newWarrantyCard = LocalFile(uri, displayName(uri), Product.KIND_WARRANTY_CARD, mimeFor(uri)))
+        if (uri == null) return@update state
+        state.copy(
+            newWarrantyCard = LocalFile(uri, displayName(uri), Product.KIND_WARRANTY_CARD, mimeFor(uri)),
+            existingWarrantyCard = null,
+            removed = state.removed + listOfNotNull(state.existingWarrantyCard),
+        )
     }
 
     fun removeNewFile(file: LocalFile) = _uiState.update { state ->
@@ -147,6 +169,74 @@ class AddEditProductViewModel(
                 existingWarrantyCard = null,
                 removed = state.removed + attachment,
             )
+        }
+    }
+
+    // ---- Scan invoice (Part 2) ----
+
+    /**
+     * Reads the invoice image on-device with ML Kit, then asks Gemini to
+     * organise the text. Only the recognised text is sent to the AI.
+     */
+    fun scanInvoice(uri: Uri) {
+        _uiState.update {
+            it.copy(
+                scanning = true,
+                scanStage = "Reading the invoice on your device…",
+                scanError = null,
+                scanDraft = null,
+                // The photographed invoice doubles as the invoice attachment
+                // and replaces any previously attached invoice.
+                newInvoice = LocalFile(uri, displayName(uri), Product.KIND_INVOICE, Product.MIME_IMAGE),
+                existingInvoice = null,
+                removed = it.removed + listOfNotNull(it.existingInvoice),
+            )
+        }
+        viewModelScope.launch {
+            val text = try {
+                textReader.read(app, uri)
+            } catch (e: Exception) {
+                _uiState.update { s ->
+                    s.copy(scanning = false, scanStage = null, scanError = "Could not read that image: ${e.message ?: "unknown error"}")
+                }
+                return@launch
+            }
+            _uiState.update { it.copy(scanStage = "Organising the details…") }
+            when (val result = parser.parse(text)) {
+                is InvoiceParseResult.Success -> _uiState.update {
+                    it.copy(scanning = false, scanStage = null, scanDraft = result.draft)
+                }
+                is InvoiceParseResult.Failure -> _uiState.update {
+                    it.copy(scanning = false, scanStage = null, scanError = result.message)
+                }
+            }
+        }
+    }
+
+    /** Applies the confirmed (possibly edited) AI draft to the form. */
+    fun applyDraft(draft: InvoiceDraft) = _uiState.update { s ->
+        s.copy(
+            name = draft.name.ifBlank { s.name },
+            brand = draft.brand.ifBlank { s.brand },
+            serialNumber = draft.serialNumber.ifBlank { s.serialNumber },
+            store = draft.store.ifBlank { s.store },
+            priceText = draft.price.ifBlank { s.priceText },
+            purchaseDate = parseIsoDate(draft.purchaseDate) ?: s.purchaseDate,
+            warrantyEnd = parseIsoDate(draft.warrantyEndDate) ?: s.warrantyEnd,
+            scanDraft = null,
+        )
+    }
+
+    fun dismissScan() = _uiState.update { it.copy(scanDraft = null) }
+
+    fun dismissScanError() = _uiState.update { it.copy(scanError = null) }
+
+    private fun parseIsoDate(value: String): Long? {
+        if (value.isBlank()) return null
+        return try {
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(value)?.time
+        } catch (_: Exception) {
+            null
         }
     }
 

@@ -1,5 +1,6 @@
 package com.ownly.app.ui.screens.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,11 +16,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,6 +40,8 @@ fun SettingsScreen() {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(app))
     val user by vm.user.collectAsStateWithLifecycle()
+    val remindersEnabled by vm.remindersEnabled.collectAsStateWithLifecycle()
+    val leadDays by vm.leadDays.collectAsStateWithLifecycle()
 
     Column(
         modifier = Modifier
@@ -76,6 +82,42 @@ fun SettingsScreen() {
             }
         }
 
+        // ---- Reminders ----
+        Text(
+            "Reminders",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Warranty reminders", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Get notified before a warranty expires.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = remindersEnabled, onCheckedChange = vm::setRemindersEnabled)
+        }
+        LeadDaysChips(
+            leadDays = leadDays,
+            enabled = remindersEnabled,
+            onSelect = vm::setLeadDays,
+        )
+        TextButton(
+            onClick = vm::checkForRemindersNow,
+            enabled = remindersEnabled,
+            modifier = Modifier.padding(top = 4.dp),
+        ) {
+            Text("Check for reminders now")
+        }
+
         // ---- About ----
         Text(
             "About",
@@ -111,5 +153,30 @@ fun SettingsScreen() {
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun LeadDaysChips(
+    leadDays: Int,
+    enabled: Boolean,
+    onSelect: (Int) -> Unit,
+) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(
+            "Remind me",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+            listOf(7, 15, 30, 45).forEach { days ->
+                FilterChip(
+                    selected = leadDays == days,
+                    onClick = { onSelect(days) },
+                    label = { Text("$days days") },
+                    enabled = enabled,
+                )
+            }
+        }
     }
 }

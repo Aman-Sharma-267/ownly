@@ -33,7 +33,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ownly.app.OwnlyApplication
 import com.ownly.app.ui.screens.auth.AuthScreen
+import com.ownly.app.ui.screens.cases.CaseDetailScreen
 import com.ownly.app.ui.screens.cases.CasesScreen
+import com.ownly.app.ui.screens.help.HelpScreen
 import com.ownly.app.ui.screens.home.HomeScreen
 import com.ownly.app.ui.screens.product.AddEditProductScreen
 import com.ownly.app.ui.screens.product.DocumentViewerScreen
@@ -43,7 +45,9 @@ import com.ownly.app.ui.screens.settings.SettingsScreen
 @Composable
 fun OwnlyApp(
     openProductId: String? = null,
+    openCaseId: String? = null,
     onOpenProductHandled: () -> Unit = {},
+    onOpenCaseHandled: () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val user by app.authRepository.authState()
@@ -65,6 +69,14 @@ fun OwnlyApp(
         if (openProductId != null) {
             navController.navigate(Routes.productDetail(openProductId))
             onOpenProductHandled()
+        }
+    }
+
+    // Follow-up notification tap → open the case it refers to.
+    LaunchedEffect(openCaseId, user) {
+        if (openCaseId != null) {
+            navController.navigate(Routes.caseDetail(openCaseId))
+            onOpenCaseHandled()
         }
     }
 
@@ -127,10 +139,10 @@ fun OwnlyApp(
                 )
             }
             composable(Routes.CASES) {
-                CasesScreen()
+                CasesScreen(onCaseClick = { navController.navigate(Routes.caseDetail(it)) })
             }
             composable(Routes.SETTINGS) {
-                SettingsScreen()
+                SettingsScreen(onOpenHelp = { navController.navigate(Routes.HELP) })
             }
             composable(Routes.ADD_PRODUCT) {
                 AddEditProductScreen(productId = null, onDone = { navController.popBackStack() })
@@ -146,7 +158,20 @@ fun OwnlyApp(
                     onBack = { navController.popBackStack() },
                     onEdit = { navController.navigate(Routes.editProduct(productId)) },
                     onDeleted = { navController.popBackStack() },
+                    onOpenCase = { navController.navigate(Routes.caseDetail(it)) },
                 )
+            }
+            composable(Routes.CASE_DETAIL) { entry ->
+                val caseId = entry.arguments?.getString("caseId") ?: return@composable
+                CaseDetailScreen(
+                    caseId = caseId,
+                    onBack = { navController.popBackStack() },
+                    onOpenProduct = { navController.navigate(Routes.productDetail(it)) },
+                    onDeleted = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.HELP) {
+                HelpScreen(onBack = { navController.popBackStack() })
             }
             composable(
                 route = Routes.VIEWER,

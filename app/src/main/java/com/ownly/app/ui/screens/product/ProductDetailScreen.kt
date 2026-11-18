@@ -22,29 +22,34 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +58,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
@@ -70,6 +76,7 @@ fun ProductDetailScreen(
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onDeleted: () -> Unit,
+    onOpenCase: (String) -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val vm: ProductDetailViewModel = viewModel(factory = ProductDetailViewModel.factory(app, productId))
@@ -77,9 +84,22 @@ fun ProductDetailScreen(
     val context = LocalContext.current
 
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var showReportNote by remember { mutableStateOf(false) }
+    var showReportDialog by rememberSaveable { mutableStateOf(false) }
+    var problemTitle by rememberSaveable { mutableStateOf("") }
 
     val product = state.product
+
+    // A new case is open → show it.
+    LaunchedEffect(state.createdCaseId) {
+        val caseId = state.createdCaseId ?: return@LaunchedEffect
+        vm.consumeCreatedCase()
+        onOpenCase(caseId)
+    }
+
+    // Wait for the delete to finish before leaving the screen.
+    LaunchedEffect(state.deleted) {
+        if (state.deleted) onDeleted()
+    }
 
     Scaffold { padding ->
         when {
@@ -216,7 +236,7 @@ fun ProductDetailScreen(
                                     Text(doc.name, style = MaterialTheme.typography.labelLarge)
                                     Spacer(Modifier.width(6.dp))
                                     Icon(
-                                        Icons.Rounded.OpenInNew,
+                                        Icons.AutoMirrored.Rounded.OpenInNew,
                                         contentDescription = null,
                                         modifier = Modifier.size(14.dp),
                                     )
@@ -252,7 +272,10 @@ fun ProductDetailScreen(
                 // ---- Report a problem ----
                 Spacer(Modifier.height(24.dp))
                 FilledTonalButton(
-                    onClick = { showReportNote = true },
+                    onClick = {
+                        problemTitle = ""
+                        showReportDialog = true
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
@@ -263,7 +286,7 @@ fun ProductDetailScreen(
                     Text("Report a Problem", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Issue timelines arrive in the next update.",
+                    "Opens a case with a dated timeline, so you always have a record of what the seller promised.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -284,19 +307,79 @@ fun ProductDetailScreen(
                 TextButton(onClick = {
                     showDeleteDialog = false
                     vm.deleteProduct()
-                    onDeleted()
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton({ showDeleteDialog = false }) { Text("Cancel") } },
         )
     }
 
-    if (showReportNote) {
+    if (state.deleting) {
+        Dialog(onDismissRequest = {}) {
+            ElevatedCard {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    CircularProgressIndicator()
+                    Spacer(Modifier.height(16.dp))
+                    Text("Deleting…", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Removing the product, its documents and its cases.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+
+    if (showReportDialog && product != null) {
         AlertDialog(
-            onDismissRequest = { showReportNote = false },
-            title = { Text("Coming soon") },
-            text = { Text("Recording problems with a dated timeline will be available in the next update of Ownly.") },
-            confirmButton = { TextButton({ showReportNote = false }) { Text("OK") } },
+            onDismissRequest = { if (!state.creatingCase) showReportDialog = false },
+            title = { Text("Report a problem") },
+            text = {
+                Column {
+                    Text("Describe the problem in a few words. A case with a dated timeline will be opened for ${product.name.ifBlank { "this product" }}.")
+                    OutlinedTextField(
+                        value = problemTitle,
+                        onValueChange = { problemTitle = it.take(120) },
+                        label = { Text("What went wrong?") },
+                        placeholder = { Text("e.g. Screen flickers after two weeks") },
+                        singleLine = true,
+                        enabled = !state.creatingCase,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showReportDialog = false
+                        vm.createCase(problemTitle)
+                    },
+                    enabled = problemTitle.isNotBlank() && !state.creatingCase,
+                ) {
+                    Text(if (state.creatingCase) "Opening…" else "Open case")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showReportDialog = false },
+                    enabled = !state.creatingCase,
+                ) { Text("Cancel") }
+            },
+        )
+    }
+
+    state.caseError?.let { error ->
+        AlertDialog(
+            onDismissRequest = vm::dismissCaseError,
+            title = { Text("Couldn't open the case") },
+            text = { Text(error) },
+            confirmButton = { TextButton(onClick = vm::dismissCaseError) { Text("OK") } },
         )
     }
 }

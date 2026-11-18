@@ -1,5 +1,6 @@
 package com.ownly.app.ui.screens.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,12 +14,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -36,7 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ownly.app.OwnlyApplication
 
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onOpenHelp: () -> Unit) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(app))
     val user by vm.user.collectAsStateWithLifecycle()
@@ -118,6 +122,27 @@ fun SettingsScreen() {
             Text("Check for reminders now")
         }
 
+        // ---- Help ----
+        Text(
+            "Support",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
+        )
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        ListItem(
+            headlineContent = { Text("Help & Consumer Helpline") },
+            supportingContent = { Text("How to escalate, plus official helpline contacts") },
+            leadingContent = {
+                Icon(
+                    Icons.AutoMirrored.Rounded.HelpOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            trailingContent = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onOpenHelp),
+        )
+
         // ---- About ----
         Text(
             "About",
@@ -126,7 +151,7 @@ fun SettingsScreen() {
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Text(
-            "Ownly keeps your purchase documents together, reminds you before a warranty expires and helps you follow up if a problem arises. Your records stay private to your account. Consumer Helpline details will be added in the next update.",
+            "Ownly keeps your purchase documents together, reminds you before a warranty expires and helps you follow up if a problem arises. Your records stay private to your account.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 12.dp),

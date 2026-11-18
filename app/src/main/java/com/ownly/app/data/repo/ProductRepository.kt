@@ -89,10 +89,31 @@ class ProductRepository(
         productsCollection().document(product.id).set(withPhoto.toMap()).await()
     }
 
-    /** Deletes the product document and every file attached to it. */
-    suspend fun deleteProduct(product: Product) {
+    /**
+     * Deletes the product document, every attached file, and the cases opened
+     * for it. Returns the ids of the cases it removed so callers can cancel
+     * their follow-up reminders.
+     */
+    suspend fun deleteProduct(product: Product): List<String> {
         product.attachments.forEach { deleteFileQuietly(it.url) }
+
+        val deletedCaseIds = mutableListOf<String>()
+        try {
+            val cases = db.collection("users").document(uid())
+                .collection("cases")
+                .whereEqualTo("productId", product.id)
+                .get()
+                .await()
+            cases.documents.forEach { doc ->
+                doc.reference.delete().await()
+                deletedCaseIds += doc.id
+            }
+        } catch (_: Exception) {
+            // Never block deleting the product because case cleanup failed.
+        }
+
         productsCollection().document(product.id).delete().await()
+        return deletedCaseIds
     }
 
     // ---- Storage helpers ----

@@ -2,6 +2,7 @@ package com.ownly.app
 
 import android.app.Application
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.appCheck
 import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 import com.google.firebase.initialize
@@ -24,6 +25,12 @@ class OwnlyApplication : Application() {
     val invoiceParser: InvoiceParser by lazy { InvoiceParser() }
     val sellerMessageParser: SellerMessageParser by lazy { SellerMessageParser() }
     val caseSummaryGenerator: CaseSummaryGenerator by lazy { CaseSummaryGenerator() }
+
+    /**
+     * False when the APK was built without app/google-services.json. The UI
+     * shows setup instructions instead of letting Firebase crash at launch.
+     */
+    val firebaseConfigured: Boolean by lazy { FirebaseApp.getApps(this).isNotEmpty() }
 
     override fun onCreate() {
         super.onCreate()

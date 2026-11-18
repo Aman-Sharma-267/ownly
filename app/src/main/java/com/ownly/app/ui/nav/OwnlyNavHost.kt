@@ -41,6 +41,7 @@ import com.ownly.app.ui.screens.product.AddEditProductScreen
 import com.ownly.app.ui.screens.product.DocumentViewerScreen
 import com.ownly.app.ui.screens.product.ProductDetailScreen
 import com.ownly.app.ui.screens.settings.SettingsScreen
+import com.ownly.app.ui.screens.setup.FirebaseSetupScreen
 
 @Composable
 fun OwnlyApp(
@@ -50,6 +51,13 @@ fun OwnlyApp(
     onOpenCaseHandled: () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
+
+    // Without the Firebase config the auth repository would throw on launch.
+    if (!app.firebaseConfigured) {
+        FirebaseSetupScreen()
+        return
+    }
+
     val user by app.authRepository.authState()
         .collectAsStateWithLifecycle(initialValue = app.authRepository.currentUser())
 

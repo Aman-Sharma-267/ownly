@@ -73,6 +73,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.ownly.app.OwnlyApplication
 import com.ownly.app.data.model.Product
+import com.ownly.app.ui.components.CloudImage
 import com.ownly.app.ui.components.LoadingContent
 import com.ownly.app.ui.theme.Green
 
@@ -466,14 +467,24 @@ private fun EditableThumb(
     onRemove: () -> Unit,
 ) {
     Box(modifier = Modifier.size(72.dp)) {
-        AsyncImage(
-            model = uri ?: url,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(12.dp)),
-        )
+        val imageModifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(12.dp))
+        if (uri != null) {
+            AsyncImage(
+                model = uri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = imageModifier,
+            )
+        } else {
+            CloudImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = imageModifier,
+            )
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -528,7 +539,8 @@ private fun AttachmentChipRow(
                     Text(
                         when (current) {
                             is com.ownly.app.data.repo.LocalFile -> current.name
-                            is com.ownly.app.data.model.Attachment -> current.name
+                            is com.ownly.app.data.model.Attachment ->
+                                current.name + if (current.pageCount > 1) " · ${current.pageCount} pages" else ""
                             else -> title
                         },
                     )

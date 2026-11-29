@@ -10,11 +10,13 @@ object Routes {
     const val PRODUCT_DETAIL = "product/{productId}"
     const val CASE_DETAIL = "case/{caseId}"
     const val HELP = "help"
-    const val VIEWER = "viewer?title={title}&url={url}"
+    const val VIEWER = "viewer?title={title}&files={files}"
 
     fun productDetail(productId: String) = "product/$productId"
     fun caseDetail(caseId: String) = "case/$caseId"
     fun editProduct(productId: String) = "edit/$productId"
-    fun viewer(title: String, url: String) =
-        "viewer?title=${android.net.Uri.encode(title)}&url=${android.net.Uri.encode(url)}"
+
+    /** [files] are attachment page ids; joined with "|" so a URL keeps working. */
+    fun viewer(title: String, files: List<String>) =
+        "viewer?title=${android.net.Uri.encode(title)}&files=${android.net.Uri.encode(files.joinToString("|"))}"
 }

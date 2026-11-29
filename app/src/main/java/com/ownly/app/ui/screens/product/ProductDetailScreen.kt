@@ -1,7 +1,5 @@
 package com.ownly.app.ui.screens.product
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,9 +59,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.data.model.Attachment
 import com.ownly.app.data.model.Product
+import com.ownly.app.ui.components.CloudImage
 import com.ownly.app.ui.components.LoadingContent
 import com.ownly.app.ui.components.WarrantyBadge
 import com.ownly.app.ui.components.formatDate
@@ -77,11 +76,11 @@ fun ProductDetailScreen(
     onEdit: () -> Unit,
     onDeleted: () -> Unit,
     onOpenCase: (String) -> Unit,
+    onOpenDocument: (Attachment) -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val vm: ProductDetailViewModel = viewModel(factory = ProductDetailViewModel.factory(app, productId))
     val state by vm.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
 
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showReportDialog by rememberSaveable { mutableStateOf(false) }
@@ -143,7 +142,7 @@ fun ProductDetailScreen(
 
                 // ---- Hero photo ----
                 if (product.photos.isNotEmpty()) {
-                    AsyncImage(
+                    CloudImage(
                         model = product.photos.first().url,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
@@ -217,11 +216,7 @@ fun ProductDetailScreen(
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant,
-                                modifier = Modifier.clickable {
-                                    context.startActivity(
-                                        Intent(Intent.ACTION_VIEW, Uri.parse(doc.url)),
-                                    )
-                                },
+                                modifier = Modifier.clickable { onOpenDocument(doc) },
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -252,18 +247,14 @@ fun ProductDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(product.photos.drop(1), key = { it.id }) { photo ->
-                            AsyncImage(
+                            CloudImage(
                                 model = photo.url,
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(80.dp)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .clickable {
-                                        context.startActivity(
-                                            Intent(Intent.ACTION_VIEW, Uri.parse(photo.url)),
-                                        )
-                                    },
+                                    .clickable { onOpenDocument(photo) },
                             )
                         }
                     }

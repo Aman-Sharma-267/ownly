@@ -4,18 +4,27 @@ package com.ownly.app.data.model
 data class Attachment(
     val id: String = "",
     val name: String = "",
+    /** First page of the file; "ownly-file://<fileId>" for cloud-stored files. */
     val url: String = "",
     /** "invoice" | "warranty_card" | "photo" */
     val kind: String = "",
-    /** "image" | "pdf" */
+    /** "image" | "pdf" — the format the user picked, not how it is stored. */
     val mime: String = "image",
+    /**
+     * Firestore ids of the stored pages. PDFs are rendered to page images, so
+     * a multi-page document has one id per page.
+     */
+    val pageIds: List<String> = emptyList(),
 ) {
+    val pageCount: Int get() = pageIds.size.coerceAtLeast(1)
+
     fun toMap(): Map<String, Any?> = mapOf(
         "id" to id,
         "name" to name,
         "url" to url,
         "kind" to kind,
         "mime" to mime,
+        "pageIds" to pageIds,
     )
 
     companion object {
@@ -25,6 +34,7 @@ data class Attachment(
             url = map["url"] as? String ?: "",
             kind = map["kind"] as? String ?: "photo",
             mime = map["mime"] as? String ?: "image",
+            pageIds = (map["pageIds"] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
         )
     }
 }

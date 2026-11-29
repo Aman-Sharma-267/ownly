@@ -167,6 +167,12 @@ fun OwnlyApp(
                     onEdit = { navController.navigate(Routes.editProduct(productId)) },
                     onDeleted = { navController.popBackStack() },
                     onOpenCase = { navController.navigate(Routes.caseDetail(it)) },
+                    onOpenDocument = { attachment ->
+                        val files = attachment.pageIds
+                            .ifEmpty { listOf(attachment.url) }
+                            .filter { it.isNotBlank() }
+                        navController.navigate(Routes.viewer(attachment.name, files))
+                    },
                 )
             }
             composable(Routes.CASE_DETAIL) { entry ->
@@ -185,12 +191,14 @@ fun OwnlyApp(
                 route = Routes.VIEWER,
                 arguments = listOf(
                     navArgument("title") { defaultValue = "" },
-                    navArgument("url") { defaultValue = "" },
+                    navArgument("files") { defaultValue = "" },
                 ),
             ) { entry ->
                 DocumentViewerScreen(
                     title = entry.arguments?.getString("title").orEmpty(),
-                    url = entry.arguments?.getString("url").orEmpty(),
+                    files = entry.arguments?.getString("files").orEmpty()
+                        .split("|")
+                        .filter { it.isNotBlank() },
                     onBack = { navController.popBackStack() },
                 )
             }

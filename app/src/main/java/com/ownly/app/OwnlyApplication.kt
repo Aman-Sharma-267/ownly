@@ -10,6 +10,7 @@ import com.ownly.app.data.ai.CaseSummaryGenerator
 import com.ownly.app.data.ai.InvoiceParser
 import com.ownly.app.data.ai.SellerMessageParser
 import com.ownly.app.data.ocr.InvoiceTextReader
+import com.ownly.app.data.repo.AttachmentStore
 import com.ownly.app.data.repo.AuthRepository
 import com.ownly.app.data.repo.CaseRepository
 import com.ownly.app.data.repo.ProductRepository
@@ -19,7 +20,8 @@ import com.ownly.app.reminders.ReminderScheduler
 class OwnlyApplication : Application() {
 
     val authRepository: AuthRepository by lazy { AuthRepository() }
-    val productRepository: ProductRepository by lazy { ProductRepository() }
+    val attachmentStore: AttachmentStore by lazy { AttachmentStore(this) }
+    val productRepository: ProductRepository by lazy { ProductRepository(attachmentStore) }
     val caseRepository: CaseRepository by lazy { CaseRepository() }
     val invoiceTextReader: InvoiceTextReader by lazy { InvoiceTextReader() }
     val invoiceParser: InvoiceParser by lazy { InvoiceParser() }

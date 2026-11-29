@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.ownly.app.data.model.Product
 import com.ownly.app.data.model.WarrantyStatus
 import com.ownly.app.data.model.daysLeft
@@ -90,7 +89,7 @@ fun ProductCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (product.photoUrl != null) {
-                AsyncImage(
+                CloudImage(
                     model = product.photoUrl,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,

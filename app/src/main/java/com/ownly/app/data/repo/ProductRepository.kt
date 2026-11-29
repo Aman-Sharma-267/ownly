@@ -3,17 +3,15 @@ package com.ownly.app.data.repo
 import android.net.Uri
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.storage.FirebaseStorage
 import com.ownly.app.data.model.Attachment
 import com.ownly.app.data.model.Product
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
-import java.util.UUID
 
 /**
- * A file picked on-device that still needs to be uploaded with a product.
+ * A file picked on-device that still needs to be stored with a product.
  * [kind] is one of Product.KIND_*.
  */
 data class LocalFile(
@@ -24,9 +22,9 @@ data class LocalFile(
 )
 
 class ProductRepository(
+    private val files: AttachmentStore,
     private val auth: FirebaseAuth = FirebaseAuth.getInstance(),
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance(),
-    private val storage: FirebaseStorage = FirebaseStorage.getInstance(),
 ) {
     private fun uid(): String =
         auth.currentUser?.uid ?: error("Not signed in")
@@ -57,11 +55,11 @@ class ProductRepository(
     }
 
     /**
-     * Uploads [localFiles] to Storage, appends them as attachments and saves the product.
-     * Returns the new product id.
+     * Stores [localFiles] in Firestore, appends them as attachments and saves
+     * the product. Returns the new product id.
      */
     suspend fun addProduct(product: Product, localFiles: List<LocalFile>): String {
-        val attachments = uploadFiles(localFiles) + product.attachments
+        val attachments = storeFiles(localFiles) + product.attachments
         val withPhoto = product.copy(
             attachments = attachments,
             photoUrl = attachments.firstOrNull { it.kind == Product.KIND_PHOTO }?.url,
@@ -77,8 +75,8 @@ class ProductRepository(
         localFiles: List<LocalFile>,
         removedAttachments: List<Attachment>,
     ) {
-        removedAttachments.forEach { deleteFileQuietly(it.url) }
-        val newOnes = uploadFiles(localFiles)
+        removedAttachments.forEach { deleteAttachmentQuietly(it) }
+        val newOnes = storeFiles(localFiles)
         val attachments = product.attachments.filter { kept ->
             removedAttachments.none { it.id == kept.id }
         } + newOnes
@@ -90,12 +88,12 @@ class ProductRepository(
     }
 
     /**
-     * Deletes the product document, every attached file, and the cases opened
+     * Deletes the product document, every attached page, and the cases opened
      * for it. Returns the ids of the cases it removed so callers can cancel
      * their follow-up reminders.
      */
     suspend fun deleteProduct(product: Product): List<String> {
-        product.attachments.forEach { deleteFileQuietly(it.url) }
+        product.attachments.forEach { deleteAttachmentQuietly(it) }
 
         val deletedCaseIds = mutableListOf<String>()
         try {
@@ -116,27 +114,17 @@ class ProductRepository(
         return deletedCaseIds
     }
 
-    // ---- Storage helpers ----
+    // ---- Attachment helpers ----
 
-    private suspend fun uploadFiles(files: List<LocalFile>): List<Attachment> =
-        files.map { file ->
-            val ref = storage.reference.child("users/${uid()}/files/${UUID.randomUUID()}")
-            ref.putFile(file.uri).await()
-            Attachment(
-                id = UUID.randomUUID().toString(),
-                name = file.name,
-                url = ref.downloadUrl.await().toString(),
-                kind = file.kind,
-                mime = file.mime,
-            )
-        }
+    private suspend fun storeFiles(filesToStore: List<LocalFile>): List<Attachment> =
+        filesToStore.map { files.save(it) }
 
-    private suspend fun deleteFileQuietly(url: String) {
-        if (url.isBlank()) return
+    private suspend fun deleteAttachmentQuietly(attachment: Attachment) {
+        if (attachment.url.isBlank() && attachment.pageIds.isEmpty()) return
         try {
-            storage.getReferenceFromUrl(url).delete().await()
+            files.delete(attachment)
         } catch (_: Exception) {
-            // Storage cleanup is best-effort; never block a save/delete on it.
+            // Attachment cleanup is best-effort; never block a save/delete on it.
         }
     }
 }

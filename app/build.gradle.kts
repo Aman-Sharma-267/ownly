@@ -68,6 +68,11 @@ dependencies {
     // On-device invoice text recognition
     implementation("com.google.mlkit:text-recognition:16.0.1")
 
+    // Google sign-in via the system account picker
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
     // Reminder scheduling
     implementation("androidx.work:work-runtime-ktx:2.12.0")
 

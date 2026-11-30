@@ -32,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.data.repo.AttachmentStore
 import com.ownly.app.ui.screens.auth.AuthScreen
 import com.ownly.app.ui.screens.cases.CaseDetailScreen
 import com.ownly.app.ui.screens.cases.CasesScreen
@@ -171,6 +172,10 @@ fun OwnlyApp(
                         val files = attachment.pageIds
                             .ifEmpty { listOf(attachment.url) }
                             .filter { it.isNotBlank() }
+                            // pageIds are bare document ids; the viewer needs full models.
+                            .map { id ->
+                                if (id.startsWith(AttachmentStore.SCHEME)) id else AttachmentStore.SCHEME + id
+                            }
                         navController.navigate(Routes.viewer(attachment.name, files))
                     },
                 )

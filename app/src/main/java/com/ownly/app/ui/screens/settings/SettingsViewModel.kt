@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.Firebase
+import com.google.firebase.appcheck.appCheck
 import com.ownly.app.OwnlyApplication
 import com.ownly.app.data.prefs.SettingsStore
 import com.ownly.app.reminders.ReminderScheduler
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class SettingsViewModel(private val app: OwnlyApplication) : ViewModel() {
 
@@ -26,6 +29,19 @@ class SettingsViewModel(private val app: OwnlyApplication) : ViewModel() {
 
     private val _leadDays = MutableStateFlow(store.leadDays)
     val leadDays: StateFlow<Int> = _leadDays.asStateFlow()
+
+    /** Debug-only: the App Check token that must be registered in the console. */
+    private val _appCheckToken = MutableStateFlow<String?>(null)
+    val appCheckToken: StateFlow<String?> = _appCheckToken.asStateFlow()
+
+    fun loadAppCheckToken() {
+        _appCheckToken.value = null
+        viewModelScope.launch {
+            _appCheckToken.value = runCatching {
+                Firebase.appCheck.getAppCheckToken(false).await().token
+            }.getOrElse { "Could not get a token: ${it.message ?: "unknown error"}" }
+        }
+    }
 
     fun setRemindersEnabled(enabled: Boolean) {
         store.remindersEnabled = enabled

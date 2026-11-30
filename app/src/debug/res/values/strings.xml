@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Demo-only App Check pinning.
+
+  The debug App Check provider normally generates a random token per install and
+  prints it to logcat, which then has to be registered in Firebase Console ->
+  App Check -> Apps -> Ownly Android -> Manage debug tokens. That makes AI
+  features fail on every phone the APK is shared with.
+
+  Defining this resource makes the provider use one fixed, already-registered
+  token instead: the SDK reads R.string.firebase_app_check_debug_token before
+  falling back to SharedPreferences. It only exists in debug builds, so release
+  APKs are unaffected.
+
+  The token ships inside the APK and spends this project's Gemini quota.
+  Revoke it in the console when the capstone is over.
+-->
+<resources>
+    <string name="firebase_app_check_debug_token" translatable="false">10b1d72c-6039-41c1-86cc-42c5d8495d39</string>
+</resources>

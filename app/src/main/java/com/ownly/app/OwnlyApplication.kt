@@ -37,8 +37,10 @@ class OwnlyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Firebase AI Logic enforces App Check. In debug builds use the debug
-        // provider and register its token in the Firebase console (App Check tab).
+        // Firebase AI Logic enforces App Check. Debug builds use the debug
+        // provider, with the token pinned by src/debug/res/values/strings.xml
+        // (R.string.firebase_app_check_debug_token) so every install shares the
+        // one token registered in the console. Demo-only; see that file.
         if (BuildConfig.DEBUG) {
             runCatching {
                 Firebase.initialize(this)

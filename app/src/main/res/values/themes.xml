@@ -1,7 +1,10 @@
 <resources>
-    <color name="brand_green">#1B5E20</color>
-    <color name="icon_background">#E8F5E9</color>
+    <color name="brand_navy">#002444</color>
+    <color name="brand_teal">#00D5C5</color>
+    <!-- Adaptive icon background: the badge art sits on white. -->
+    <color name="icon_background">#FFFFFF</color>
+    <color name="splash_background">#FFFFFF</color>
     <style name="Theme.Ownly" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 </resources>

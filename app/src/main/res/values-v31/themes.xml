@@ -1,0 +1,8 @@
+<resources>
+    <!-- Android 12+ system splash: the badge while the process starts. -->
+    <style name="Theme.Ownly" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>

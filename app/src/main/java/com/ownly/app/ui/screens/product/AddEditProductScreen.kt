@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -133,6 +134,7 @@ fun AddEditProductScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
+            windowInsets = WindowInsets(0, 0, 0, 0),
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.background,
             ),
@@ -177,7 +179,7 @@ fun AddEditProductScreen(
                 Text("Scan Invoice")
             }
             Text(
-                "Point at your invoice — we'll read the text and fill in the details. You confirm before anything is saved.",
+                "We read the text and fill in the details. You confirm before saving.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
@@ -189,7 +191,7 @@ fun AddEditProductScreen(
             ) {
                 HorizontalDivider(Modifier.weight(1f))
                 Text(
-                    "  or fill in manually  ",
+                    "  or enter manually  ",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

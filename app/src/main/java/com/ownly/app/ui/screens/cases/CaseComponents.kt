@@ -1,5 +1,6 @@
 package com.ownly.app.ui.screens.cases
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,17 +45,27 @@ import com.ownly.app.ui.theme.WarrantyHealthy
 fun CaseStatusBadge(resolved: Boolean, modifier: Modifier = Modifier) {
     val color = if (resolved) WarrantyHealthy else WarrantyExpiring
     Surface(
-        color = color.copy(alpha = 0.12f),
+        color = color.copy(alpha = 0.10f),
         contentColor = color,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(50),
         modifier = modifier,
     ) {
-        Text(
-            text = if (resolved) "Resolved" else "Open",
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .background(color, CircleShape),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = if (resolved) "Resolved" else "Open",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }
 
@@ -68,7 +80,10 @@ fun CaseCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.Top) {

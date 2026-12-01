@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ListAlt
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +26,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ownly.app.OwnlyApplication
 import com.ownly.app.ui.components.EmptyState
 import com.ownly.app.ui.components.LoadingContent
+
+@Composable
+private fun selectedChipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primary,
+    selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+)
 
 private const val FILTER_OPEN = "open"
 private const val FILTER_RESOLVED = "resolved"
@@ -57,12 +62,12 @@ fun CasesScreen(onCaseClick: (String) -> Unit) {
         Text(
             "Cases",
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = 20.dp),
         )
         Text(
             when {
                 state.loading -> "Loading…"
-                state.cases.isEmpty() -> "Problems you report appear here"
+                state.cases.isEmpty() -> "Faults and follow-ups"
                 open.isEmpty() -> "Everything is resolved"
                 else -> "${open.size} open · ${resolved.size} resolved"
             },
@@ -78,24 +83,26 @@ fun CasesScreen(onCaseClick: (String) -> Unit) {
                 selected = filter == FILTER_OPEN,
                 onClick = { filter = FILTER_OPEN },
                 label = { Text("Open (${open.size})") },
+                colors = selectedChipColors(),
             )
             FilterChip(
                 selected = filter == FILTER_RESOLVED,
                 onClick = { filter = FILTER_RESOLVED },
                 label = { Text("Resolved (${resolved.size})") },
+                colors = selectedChipColors(),
             )
             FilterChip(
                 selected = filter == FILTER_ALL,
                 onClick = { filter = FILTER_ALL },
                 label = { Text("All") },
+                colors = selectedChipColors(),
             )
         }
 
         when {
-            state.loading -> LoadingContent("Loading cases…")
+            state.loading -> LoadingContent()
 
             state.error != null -> EmptyState(
-                icon = Icons.AutoMirrored.Rounded.ListAlt,
                 title = "Couldn't load your cases",
                 subtitle = state.error,
             )
@@ -107,16 +114,15 @@ fun CasesScreen(onCaseClick: (String) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 EmptyState(
-                    icon = Icons.AutoMirrored.Rounded.ListAlt,
                     title = when (filter) {
                         FILTER_OPEN -> if (state.cases.isEmpty()) "No cases yet" else "No open cases"
                         FILTER_RESOLVED -> "Nothing resolved yet"
                         else -> "No cases yet"
                     },
                     subtitle = if (state.cases.isEmpty()) {
-                        "When a product develops a fault, open it and tap \"Report a Problem\" to start a dated timeline."
+                        "When something goes wrong, open the product and tap Report a Problem."
                     } else {
-                        "Try another filter."
+                        "Nothing in this filter."
                     },
                 )
             }

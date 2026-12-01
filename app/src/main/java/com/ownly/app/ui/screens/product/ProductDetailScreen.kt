@@ -147,10 +147,10 @@ fun ProductDetailScreen(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
+                            .padding(horizontal = 16.dp)
                             .fillMaxWidth()
                             .height(200.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .padding(horizontal = 16.dp),
+                            .clip(RoundedCornerShape(18.dp)),
                     )
                 } else {
                     Surface(
@@ -277,7 +277,7 @@ fun ProductDetailScreen(
                     Text("Report a Problem", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
                 }
                 Text(
-                    "Opens a case with a dated timeline, so you always have a record of what the seller promised.",
+                    "Keeps a dated record of what the seller promised.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

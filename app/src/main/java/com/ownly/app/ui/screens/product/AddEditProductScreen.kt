@@ -52,6 +52,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +76,6 @@ import com.ownly.app.OwnlyApplication
 import com.ownly.app.data.model.Product
 import com.ownly.app.ui.components.CloudImage
 import com.ownly.app.ui.components.LoadingContent
-import com.ownly.app.ui.theme.Green
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -133,6 +133,9 @@ fun AddEditProductScreen(
 
     Column(Modifier.fillMaxSize()) {
         TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+            ),
             title = { Text(if (productId == null) "Add Product" else "Edit Product") },
             navigationIcon = {
                 IconButton(onClick = onDone) {

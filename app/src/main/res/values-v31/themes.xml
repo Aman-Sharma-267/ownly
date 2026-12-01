@@ -1,8 +1,10 @@
 <resources>
-    <!-- Android 12+ system splash: the badge while the process starts. -->
+    <!-- Android 12+ system splash: plain brand background, then the Compose
+         splash draws the wordmark. No icon, so nothing flashes before it. -->
     <style name="Theme.Ownly" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 </resources>

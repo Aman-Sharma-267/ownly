@@ -1,7 +1,12 @@
 package com.ownly.app.ui.screens.settings
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,15 +17,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +38,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.R
 
 @Composable
 fun SettingsScreen(onOpenHelp: () -> Unit) {
@@ -47,120 +57,155 @@ fun SettingsScreen(onOpenHelp: () -> Unit) {
     val remindersEnabled by vm.remindersEnabled.collectAsStateWithLifecycle()
     val leadDays by vm.leadDays.collectAsStateWithLifecycle()
 
+    val displayName = user?.displayName?.ifBlank { null }
+        ?: user?.email?.substringBefore('@')
+        ?: "Ownly user"
+    val initial = displayName.firstOrNull()?.uppercaseChar()?.toString() ?: "O"
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 16.dp))
-        Spacer(Modifier.height(16.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 20.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Settings", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Ownly account",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Image(
+                painter = painterResource(R.drawable.ownly_badge),
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
+            )
+        }
 
-        // ---- Account card ----
-        ElevatedCard(Modifier.fillMaxWidth()) {
+        // ---- Account ----
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    Icons.Rounded.AccountCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(48.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-                Column {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Text(
-                        user?.displayName?.ifBlank { null } ?: "Ownly user",
+                        initial,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        displayName,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        user?.email ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    user?.email?.let { email ->
+                        Text(
+                            email,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
 
         // ---- Reminders ----
-        Text(
-            "Reminders",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        SectionTitle("Reminders")
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
         ) {
-            Column(Modifier.weight(1f)) {
-                Text("Warranty reminders", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "Get notified before a warranty expires.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Warranty reminders", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Before a warranty ends",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = remindersEnabled, onCheckedChange = vm::setRemindersEnabled)
+                }
+                LeadDaysChips(
+                    leadDays = leadDays,
+                    enabled = remindersEnabled,
+                    onSelect = vm::setLeadDays,
                 )
+                TextButton(
+                    onClick = vm::checkForRemindersNow,
+                    enabled = remindersEnabled,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text("Check now")
+                }
             }
-            Switch(checked = remindersEnabled, onCheckedChange = vm::setRemindersEnabled)
-        }
-        LeadDaysChips(
-            leadDays = leadDays,
-            enabled = remindersEnabled,
-            onSelect = vm::setLeadDays,
-        )
-        TextButton(
-            onClick = vm::checkForRemindersNow,
-            enabled = remindersEnabled,
-            modifier = Modifier.padding(top = 4.dp),
-        ) {
-            Text("Check for reminders now")
         }
 
-        // ---- Help ----
-        Text(
-            "Support",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        ListItem(
-            headlineContent = { Text("Help & Consumer Helpline") },
-            supportingContent = { Text("How to escalate, plus official helpline contacts") },
-            leadingContent = {
-                Icon(
-                    Icons.AutoMirrored.Rounded.HelpOutline,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            },
-            trailingContent = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onOpenHelp),
-        )
+        // ---- Support ----
+        SectionTitle("Support")
+        ElevatedCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+        ) {
+            ListItem(
+                headlineContent = { Text("Help & Consumer Helpline") },
+                supportingContent = { Text("How to escalate, plus official contacts") },
+                leadingContent = {
+                    Icon(
+                        Icons.AutoMirrored.Rounded.HelpOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                },
+                trailingContent = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
+                modifier = Modifier.clickable(onClick = onOpenHelp),
+            )
+        }
 
         // ---- About ----
+        SectionTitle("About")
         Text(
-            "About",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Text(
-            "Ownly keeps your purchase documents together, reminds you before a warranty expires and helps you follow up if a problem arises. Your records stay private to your account.",
+            "Your purchase papers, warranty reminders and complaint timelines — private to your account.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
         )
 
         // ---- Sign out ----
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(28.dp))
         OutlinedButton(
             onClick = vm::signOut,
+            colors = ButtonDefaults.outlinedButtonColors(
+                contentColor = MaterialTheme.colorScheme.error,
+            ),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f)),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
@@ -172,13 +217,22 @@ fun SettingsScreen(onOpenHelp: () -> Unit) {
 
         Spacer(Modifier.height(16.dp))
         Text(
-            "Ownly v1.0 · Made for MCA Sem 1 Capstone",
-            style = MaterialTheme.typography.bodyMedium,
+            "Ownly v1.0",
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.outline,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Spacer(Modifier.height(24.dp))
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp),
+    )
 }
 
 @Composable
@@ -190,10 +244,15 @@ private fun LeadDaysChips(
     Column(Modifier.padding(top = 4.dp)) {
         Text(
             "Remind me",
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .padding(top = 8.dp)
+                .horizontalScroll(rememberScrollState()),
+        ) {
             listOf(7, 15, 30, 45).forEach { days ->
                 FilterChip(
                     selected = leadDays == days,

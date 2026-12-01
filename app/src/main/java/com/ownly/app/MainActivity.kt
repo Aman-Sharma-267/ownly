@@ -1,8 +1,10 @@
 package com.ownly.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
@@ -16,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import com.ownly.app.ui.nav.OwnlyApp
 import com.ownly.app.ui.screens.splash.OwnlySplash
@@ -29,13 +32,20 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Light app: dark status/navigation icons on the transparent bars.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         readIntent(intent)
 
         setContent {
             OwnlyTheme {
                 var showSplash by rememberSaveable { mutableStateOf(true) }
                 LaunchedEffect(Unit) {
+                    // The system splash covers the window until the first frame is
+                    // drawn, so start the visible timer only after that frame.
+                    withFrameNanos { }
                     delay(SPLASH_MILLIS)
                     showSplash = false
                 }
@@ -75,6 +85,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN_PRODUCT_ID = "open_product_id"
         const val EXTRA_OPEN_CASE_ID = "open_case_id"
 
-        private const val SPLASH_MILLIS = 1_200L
+        private const val SPLASH_MILLIS = 1_400L
     }
 }

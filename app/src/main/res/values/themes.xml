@@ -3,8 +3,13 @@
     <color name="brand_teal">#00D5C5</color>
     <!-- Adaptive icon background: the badge art sits on white. -->
     <color name="icon_background">#FFFFFF</color>
+    <color name="app_background">#F4F7FA</color>
     <color name="splash_background">#FFFFFF</color>
     <style name="Theme.Ownly" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 </resources>

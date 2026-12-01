@@ -1,5 +1,8 @@
 package com.ownly.app.ui.screens.auth
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,18 +15,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +56,6 @@ import com.ownly.app.OwnlyApplication
 import com.ownly.app.R
 import com.ownly.app.data.auth.GoogleSignInResult
 import com.ownly.app.data.auth.requestGoogleIdToken
-import com.ownly.app.ui.theme.Green
 import kotlinx.coroutines.launch
 
 /**
@@ -78,141 +84,162 @@ fun AuthScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(horizontal = 24.dp, vertical = 48.dp),
+            .padding(horizontal = 24.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(
-            imageVector = Icons.Rounded.Inventory2,
+        Image(
+            painter = painterResource(R.drawable.ownly_badge),
             contentDescription = null,
-            tint = Green,
-            modifier = Modifier.size(56.dp),
+            modifier = Modifier.size(96.dp),
         )
-        Spacer(Modifier.height(8.dp))
-        Text("Ownly", style = MaterialTheme.typography.headlineMedium, color = Green)
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(12.dp))
+        Image(
+            painter = painterResource(R.drawable.ownly_wordmark),
+            contentDescription = "Ownly",
+            modifier = Modifier.height(30.dp),
+        )
+        Spacer(Modifier.height(6.dp))
         Text(
             "Your products' papers, in one place",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(28.dp))
 
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Gmail address") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+        Card(
             modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it; passwordError = false },
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = if (showPassword) {
-                VisualTransformation.None
-            } else {
-                PasswordVisualTransformation()
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            supportingText = {
-                if (passwordError) Text("At least 6 characters", color = MaterialTheme.colorScheme.error)
-            },
-            trailingIcon = {
-                TextButton(onClick = { showPassword = !showPassword }) {
-                    Text(if (showPassword) "Hide" else "Show")
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Column(Modifier.padding(20.dp)) {
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it },
+                    label = { Text("Email") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it; passwordError = false },
+                    label = { Text("Password") },
+                    singleLine = true,
+                    visualTransformation = if (showPassword) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    supportingText = {
+                        if (passwordError) {
+                            Text("At least 6 characters", color = MaterialTheme.colorScheme.error)
+                        }
+                    },
+                    trailingIcon = {
+                        IconButton(onClick = { showPassword = !showPassword }) {
+                            Icon(
+                                imageVector = if (showPassword) {
+                                    Icons.Rounded.VisibilityOff
+                                } else {
+                                    Icons.Rounded.Visibility
+                                },
+                                contentDescription = if (showPassword) "Hide password" else "Show password",
+                            )
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(20.dp))
+
+                Button(
+                    onClick = {
+                        passwordError = password.length < 6
+                        if (!passwordError) vm.submit(email, password)
+                    },
+                    enabled = !state.busy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Text(
+                        if (state.busy) "Please wait…" else "Sign in",
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "New here? Signing in creates your account.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    HorizontalDivider(Modifier.weight(1f))
+                    Text(
+                        "or",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                    )
+                    HorizontalDivider(Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(20.dp))
+
+                OutlinedButton(
+                    onClick = {
+                        scope.launch {
+                            when (val result = requestGoogleIdToken(context)) {
+                                is GoogleSignInResult.Success -> vm.submitGoogle(result.idToken)
+                                GoogleSignInResult.Cancelled -> Unit
+                                is GoogleSignInResult.Failure -> vm.showError(result.message)
+                            }
+                        }
+                    },
+                    enabled = !state.busy,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_google),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text("Continue with Google", fontWeight = FontWeight.SemiBold)
+                }
+
+                state.error?.let { error ->
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        error,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                passwordError = password.length < 6
-                if (!passwordError) vm.submit(email, password)
-            },
-            enabled = !state.busy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-        ) {
-            Text(
-                if (state.busy) "Please wait…" else "Sign in",
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-        Spacer(Modifier.height(8.dp))
         Text(
-            "First time here? The same email and password create your account.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            "Private to your account",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.outline,
         )
-
-        Spacer(Modifier.height(20.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            HorizontalDivider(Modifier.weight(1f))
-            Text(
-                "or",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 12.dp),
-            )
-            HorizontalDivider(Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(20.dp))
-
-        OutlinedButton(
-            onClick = {
-                scope.launch {
-                    when (val result = requestGoogleIdToken(context)) {
-                        is GoogleSignInResult.Success -> vm.submitGoogle(result.idToken)
-                        GoogleSignInResult.Cancelled -> Unit
-                        is GoogleSignInResult.Failure -> vm.showError(result.message)
-                    }
-                }
-            },
-            enabled = !state.busy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_google),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text("Continue with Google", fontWeight = FontWeight.SemiBold)
-        }
-
-        state.error?.let { error ->
-            Spacer(Modifier.height(16.dp))
-            Text(
-                error,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
-
-        Spacer(Modifier.height(32.dp))
-        Text(
-            "Your records stay private to your account.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text("Ownly v1.0", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.outline)
     }
 }

@@ -5,14 +5,18 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ListAlt
-import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.rounded.ListAlt
+import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -90,11 +95,24 @@ fun OwnlyApp(
     }
 
     val topLevelRoutes = setOf(Routes.HOME, Routes.CASES, Routes.SETTINGS)
+    val navItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (currentRoute in topLevelRoutes) {
-                NavigationBar {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp,
+                    ) {
                     NavigationBarItem(
                         selected = currentRoute == Routes.HOME,
                         onClick = {
@@ -104,8 +122,9 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.Filled.Inventory2, contentDescription = null) },
-                        label = { Text("Home") },
+                        icon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
+                        label = { Text("Products") },
+                        colors = navItemColors,
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.CASES,
@@ -116,8 +135,9 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.AutoMirrored.Filled.ListAlt, contentDescription = null) },
+                        icon = { Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = null) },
                         label = { Text("Cases") },
+                        colors = navItemColors,
                     )
                     NavigationBarItem(
                         selected = currentRoute == Routes.SETTINGS,
@@ -128,9 +148,11 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                        icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
                         label = { Text("Settings") },
+                        colors = navItemColors,
                     )
+                    }
                 }
             }
         },

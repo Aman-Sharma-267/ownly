@@ -14,12 +14,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -46,7 +44,6 @@ import com.ownly.app.ui.components.ProductCard
 fun HomeScreen(
     onProductClick: (String) -> Unit,
     onAddProduct: () -> Unit,
-    onOpenSettings: () -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
     val vm: ProductsViewModel = viewModel(factory = ProductsViewModel.factory(app))
@@ -98,9 +95,6 @@ fun HomeScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Settings")
                 }
             }
 

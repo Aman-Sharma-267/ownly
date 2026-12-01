@@ -144,7 +144,6 @@ fun OwnlyApp(
                 HomeScreen(
                     onProductClick = { navController.navigate(Routes.productDetail(it)) },
                     onAddProduct = { navController.navigate(Routes.ADD_PRODUCT) },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                 )
             }
             composable(Routes.CASES) {

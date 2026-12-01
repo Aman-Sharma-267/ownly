@@ -1,10 +1,5 @@
 package com.ownly.app.ui.screens.settings
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,15 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.AccountCircle
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -38,31 +30,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ownly.app.BuildConfig
 import com.ownly.app.OwnlyApplication
 
 @Composable
 fun SettingsScreen(onOpenHelp: () -> Unit) {
     val app = LocalContext.current.applicationContext as OwnlyApplication
-    val context = LocalContext.current
     val vm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(app))
     val user by vm.user.collectAsStateWithLifecycle()
     val remindersEnabled by vm.remindersEnabled.collectAsStateWithLifecycle()
     val leadDays by vm.leadDays.collectAsStateWithLifecycle()
-    val appCheckToken by vm.appCheckToken.collectAsStateWithLifecycle()
-
-    var showTokenDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -174,32 +157,6 @@ fun SettingsScreen(onOpenHelp: () -> Unit) {
             modifier = Modifier.padding(top = 12.dp),
         )
 
-        // ---- Developer (debug builds only) ----
-        if (BuildConfig.DEBUG) {
-            Text(
-                "Developer",
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(top = 24.dp, bottom = 4.dp),
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            ListItem(
-                headlineContent = { Text("App Check token") },
-                supportingContent = { Text("Debug builds only — confirms attestation is working") },
-                leadingContent = {
-                    Icon(
-                        Icons.Rounded.BugReport,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                trailingContent = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
-                modifier = Modifier.clickable {
-                    vm.loadAppCheckToken()
-                    showTokenDialog = true
-                },
-            )
-        }
-
         // ---- Sign out ----
         Spacer(Modifier.height(32.dp))
         OutlinedButton(
@@ -221,48 +178,6 @@ fun SettingsScreen(onOpenHelp: () -> Unit) {
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
         Spacer(Modifier.height(24.dp))
-    }
-
-    if (showTokenDialog) {
-        AlertDialog(
-            onDismissRequest = { showTokenDialog = false },
-            title = { Text("App Check token") },
-            text = {
-                Column {
-                    Text(
-                        "This is the token Firebase mints for this debug build. If it appears below, " +
-                            "app attestation is working.",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        appCheckToken ?: "Fetching…",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
-                            .padding(12.dp),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val value = appCheckToken
-                        if (!value.isNullOrBlank() && !value.startsWith("Could not")) {
-                            val clipboard =
-                                context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            clipboard.setPrimaryClip(ClipData.newPlainText("App Check token", value))
-                            Toast.makeText(context, "Token copied", Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                ) { Text("Copy") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTokenDialog = false }) { Text("Close") }
-            },
-        )
     }
 }
 

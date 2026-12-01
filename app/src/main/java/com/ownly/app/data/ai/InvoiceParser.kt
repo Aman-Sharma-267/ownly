@@ -17,8 +17,7 @@ class InvoiceParser {
         if (invoiceText.isBlank()) return InvoiceParseResult.Failure("No text was found in that image.")
         return try {
             val prompt = buildPrompt(invoiceText.take(MAX_TEXT_CHARS), IsoDate.today())
-            val response = Gemini.jsonModel.generateContent(prompt)
-            val raw = response.text ?: return InvoiceParseResult.Failure("The AI returned an empty answer.")
+            val raw = Gemini.generateJson(prompt)
             InvoiceParseResult.Success(fromJson(raw))
         } catch (e: Exception) {
             InvoiceParseResult.Failure(

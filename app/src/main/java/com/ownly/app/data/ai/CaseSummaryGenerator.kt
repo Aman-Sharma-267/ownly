@@ -19,9 +19,8 @@ class CaseSummaryGenerator {
             return CaseSummaryResult.Failure("Add at least one entry to the timeline first.")
         }
         return try {
-            val response = Gemini.textModel.generateContent(buildPrompt(case))
-            val text = response.text?.trim()
-            if (text.isNullOrBlank()) {
+            val text = Gemini.generateText(buildPrompt(case)).trim()
+            if (text.isBlank()) {
                 CaseSummaryResult.Failure("The AI returned an empty summary. Try again.")
             } else {
                 CaseSummaryResult.Success(text.take(MAX_CHARS))

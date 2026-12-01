@@ -41,9 +41,7 @@ class SellerMessageParser {
         }
         return try {
             val prompt = buildPrompt(message.take(MAX_TEXT_CHARS), productName, caseTitle)
-            val response = Gemini.jsonModel.generateContent(prompt)
-            val raw = response.text
-                ?: return SellerMessageResult.Failure("The AI returned an empty answer.")
+            val raw = Gemini.generateJson(prompt)
             SellerMessageResult.Success(fromJson(raw))
         } catch (e: Exception) {
             SellerMessageResult.Failure(

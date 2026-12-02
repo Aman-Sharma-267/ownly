@@ -2,6 +2,7 @@ package com.ownly.app.ui.screens.product
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,12 +54,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.R
 import com.ownly.app.data.model.Attachment
 import com.ownly.app.data.model.Product
 import com.ownly.app.ui.components.CloudImage
@@ -67,6 +69,7 @@ import com.ownly.app.ui.components.LoadingContent
 import com.ownly.app.ui.components.WarrantyBadge
 import com.ownly.app.ui.components.formatDate
 import com.ownly.app.ui.components.formatPrice
+import com.ownly.app.ui.theme.BrandMist
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -162,12 +165,19 @@ fun ProductDetailScreen(
                             .clip(RoundedCornerShape(16.dp)),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                Icons.Rounded.Inventory2,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(56.dp),
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(112.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .background(BrandMist),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_product_box),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(76.dp),
+                                )
+                            }
                         }
                     }
                 }

@@ -5,14 +5,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ListAlt
-import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,7 +23,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +36,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.R
 import com.ownly.app.data.repo.AttachmentStore
 import com.ownly.app.ui.screens.auth.AuthScreen
 import com.ownly.app.ui.screens.cases.CaseDetailScreen
@@ -122,7 +122,18 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.Rounded.Inventory2, contentDescription = null) },
+                        icon = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_nav_products),
+                                contentDescription = null,
+                                colorFilter = if (currentRoute == Routes.HOME) {
+                                    null
+                                } else {
+                                    ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant)
+                                },
+                                modifier = Modifier.size(26.dp),
+                            )
+                        },
                         label = { Text("Products") },
                         colors = navItemColors,
                     )
@@ -135,7 +146,20 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = null) },
+                        icon = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_nav_cases),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(
+                                    if (currentRoute == Routes.CASES) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                ),
+                                modifier = Modifier.size(26.dp),
+                            )
+                        },
                         label = { Text("Cases") },
                         colors = navItemColors,
                     )
@@ -148,7 +172,20 @@ fun OwnlyApp(
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
+                        icon = {
+                            Image(
+                                painter = painterResource(R.drawable.ic_nav_settings),
+                                contentDescription = null,
+                                colorFilter = ColorFilter.tint(
+                                    if (currentRoute == Routes.SETTINGS) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                ),
+                                modifier = Modifier.size(26.dp),
+                            )
+                        },
                         label = { Text("Settings") },
                         colors = navItemColors,
                     )

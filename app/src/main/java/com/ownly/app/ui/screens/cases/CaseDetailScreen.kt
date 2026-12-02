@@ -1,5 +1,6 @@
 package com.ownly.app.ui.screens.cases
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Forum
-import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ownly.app.OwnlyApplication
+import com.ownly.app.R
 import com.ownly.app.data.model.EventTypes
 import com.ownly.app.data.model.TimelineEvent
 import com.ownly.app.ui.components.LoadingContent
@@ -240,10 +242,10 @@ fun CaseDetailScreen(
                         onClick = { onOpenProduct(current.productId) },
                         modifier = Modifier.padding(top = 4.dp),
                     ) {
-                        Icon(
-                            Icons.Rounded.Inventory2,
+                        Image(
+                            painter = painterResource(R.drawable.ic_product_box),
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text("Open product")

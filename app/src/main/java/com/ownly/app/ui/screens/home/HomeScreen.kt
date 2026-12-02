@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -191,7 +190,7 @@ fun HomeScreen(
                     } else {
                         "Nothing in this filter — tap the tile again to see everything."
                     },
-                    icon = if (state.products.isEmpty()) null else Icons.Rounded.Inventory2,
+                    icon = if (state.products.isEmpty()) null else painterResource(R.drawable.ic_product_box),
                 )
 
                 else -> LazyColumn(

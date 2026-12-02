@@ -44,18 +44,6 @@ object ReminderScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_DAILY_WORK)
     }
 
-    /** Used by the "Check for reminders now" button in Settings. */
-    fun runCheckNow(context: Context) {
-        val request = OneTimeWorkRequestBuilder<WarrantyCheckWorker>()
-            .setConstraints(
-                Constraints.Builder()
-                    .setRequiredNetworkType(NetworkType.CONNECTED)
-                    .build(),
-            )
-            .build()
-        WorkManager.getInstance(context).enqueue(request)
-    }
-
     // ---- Case follow-ups ----
 
     /**

@@ -38,11 +38,6 @@ class SettingsViewModel(private val app: OwnlyApplication) : ViewModel() {
         _leadDays.value = days
     }
 
-    /** Runs the daily warranty check immediately (handy for demos). */
-    fun checkForRemindersNow() {
-        ReminderScheduler.runCheckNow(app)
-    }
-
     fun signOut() {
         viewModelScope.launch {
             app.authRepository.signOut()

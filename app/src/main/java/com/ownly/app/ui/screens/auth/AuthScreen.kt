@@ -4,7 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,13 +24,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,6 +58,8 @@ import com.ownly.app.OwnlyApplication
 import com.ownly.app.R
 import com.ownly.app.data.auth.GoogleSignInResult
 import com.ownly.app.data.auth.requestGoogleIdToken
+import com.ownly.app.ui.theme.BrandMist
+import com.ownly.app.ui.theme.BrandNavy
 import kotlinx.coroutines.launch
 
 /**
@@ -198,7 +202,7 @@ fun AuthScreen() {
                 }
                 Spacer(Modifier.height(20.dp))
 
-                OutlinedButton(
+                Button(
                     onClick = {
                         scope.launch {
                             when (val result = requestGoogleIdToken(context)) {
@@ -209,17 +213,40 @@ fun AuthScreen() {
                         }
                     },
                     enabled = !state.busy,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = BrandMist,
+                        contentColor = BrandNavy,
+                        disabledContainerColor = BrandMist.copy(alpha = 0.55f),
+                        disabledContentColor = BrandNavy.copy(alpha = 0.45f),
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(
+                        defaultElevation = 0.dp,
+                        pressedElevation = 0.dp,
+                        focusedElevation = 0.dp,
+                        hoveredElevation = 0.dp,
+                        disabledElevation = 0.dp,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 20.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
                 ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_google),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Text("Continue with Google", fontWeight = FontWeight.SemiBold)
+                    Box(Modifier.fillMaxWidth()) {
+                        Image(
+                            painter = painterResource(R.drawable.ic_google),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .align(Alignment.CenterStart),
+                        )
+                        Text(
+                            "Continue with Google",
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                    }
                 }
 
                 state.error?.let { error ->

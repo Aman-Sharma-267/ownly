@@ -34,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -160,13 +159,6 @@ fun SettingsScreen(onOpenHelp: () -> Unit) {
                     enabled = remindersEnabled,
                     onSelect = vm::setLeadDays,
                 )
-                TextButton(
-                    onClick = vm::checkForRemindersNow,
-                    enabled = remindersEnabled,
-                    modifier = Modifier.padding(top = 4.dp),
-                ) {
-                    Text("Check now")
-                }
             }
         }
 

@@ -85,8 +85,8 @@ models when the Lite lane is unavailable, so the features stay usable inside the
 4. Register a debug App Check token: run the app once, copy the token from logcat, and add it under
    **Firebase Console → App Check → Apps → Ownly → Manage debug tokens**.
 
-   The demo token in `app/src/debug/res/values/strings.xml` was revoked after the capstone and will
-   not work for you — use your own.
+   The demo token in `app/src/debug/res/values/strings.xml` exists only for the capstone demo and
+   will be revoked, so use your own.
 
 5. Build and install:
 

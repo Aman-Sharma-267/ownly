@@ -1,87 +1,143 @@
-# Ownly
+# Ownly – Product Papers & Warranty Tracker
 
-Ownly keeps the paperwork for everything you buy in one place — invoices, warranty dates and the
-conversation trail with a seller — and helps you escalate when something goes wrong.
+**Keep every purchase paper, warranty and seller conversation in one place.**
 
-Built as an Android capstone project with Kotlin and Jetpack Compose, running entirely on Firebase's
-free tier.
+Ownly is an Android app for everything you buy. It stores the invoice, price, serial number and
+warranty period for each product, reminds you before a warranty runs out, and — when something
+breaks — helps you build a dated complaint record and escalate it.
 
-## What it does
+The app runs entirely on Firebase's free (Spark) plan and is built around a light, brand-first
+interface.
 
-- **Product vault** — add a product once, keep its invoice, price, serial number and warranty period
-  together. Products with a photo show the photo; the rest use the brand placeholder.
-- **Scan an invoice** — on-device ML Kit reads the invoice, and only the extracted text is sent to
+---
+
+## ✨ Features
+
+- **Product vault** – Add a product once and keep its invoice, price, serial number and warranty
+  period together. Products with a photo show the photo; the rest use the brand placeholder.
+- **Invoice scanning** – On-device ML Kit reads the invoice, and only the extracted text is sent to
   Gemini to pull out the product name, brand, price, purchase date, warranty length and serial
-  number. Every suggestion is shown for review before anything is saved.
-- **Warranty reminders** — a daily WorkManager check notifies you before a warranty ends. You choose
-  the lead time (7, 15, 30 or 45 days) and can turn reminders off in Settings.
-- **Complaint cases** — when a product fails, open a case against it and record every call, visit and
-  message on a dated timeline. Cases can be resolved and reopened.
-- **AI help with the awkward parts** — draft a case summary from the timeline, or paste a seller's
-  message and let Gemini turn it into a timeline entry. Drafts stay drafts until you confirm them.
-- **Consumer helpline** — one-tap access to the National Consumer Helpline, its website and WhatsApp,
+  number. Every suggestion is reviewed before it is saved.
+- **Warranty reminders** – A daily WorkManager check notifies you before a warranty ends. Choose a
+  lead time of 7, 15, 30 or 45 days, or turn reminders off in Settings.
+- **Complaint cases** – Open a case against a product and record every call, visit and message on a
+  dated timeline. Cases can be resolved and reopened.
+- **AI assistance** – Draft a case summary from the timeline, or paste a seller's message and let
+  Gemini turn it into a structured timeline entry. Drafts stay drafts until you confirm them.
+- **Consumer helpline** – One-tap access to the National Consumer Helpline, its website and WhatsApp,
   plus a short guide to escalating a complaint.
+- **Google sign-in** – Email/password or Google through the system account picker.
 
-## Tech stack
+## 📱 Application Overview
+
+Ownly is built around two objects: **products** and **cases**.
+
+You start by adding a product, either by scanning an invoice or entering the details by hand. Ownly
+stores the warranty end date and schedules a reminder for it. If the product later fails, you open a
+case against it and log each conversation with the seller. The timeline becomes your evidence, and
+the AI tools help you turn it into a clear summary or a written complaint.
+
+Everything is stored per account, so the same user sees the same products and cases on every device
+they sign in to.
+
+## 🛠️ Tech Stack
 
 | Area | Choice |
 | --- | --- |
 | Language / UI | Kotlin, Jetpack Compose (Material 3) |
 | Architecture | MVVM, ViewModel + StateFlow, Navigation Compose |
-| Auth | Firebase Auth (email/password and Google via Credential Manager) |
-| Data | Cloud Firestore |
-| AI | Firebase AI Logic (Gemini), with App Check |
+| Authentication | Firebase Auth (email/password and Google via Credential Manager) |
+| Database | Cloud Firestore |
+| AI | Firebase AI Logic (Gemini), protected by App Check |
 | OCR | ML Kit text recognition (on-device) |
 | Background work | WorkManager |
 | Images | Coil |
 
 The AI layer tries the Flash-Lite models first, races them, and only falls back to the larger Flash
-models when the Lite lane is unavailable, so features stay usable inside the free daily quota.
+models when the Lite lane is unavailable, so the features stay usable inside the free daily quota.
 
-## Project layout
+## 🚀 Getting Started
 
-```
-app/src/main/java/com/ownly/app/
-├── data/          models, repositories, auth, AI (Gemini, invoice parser, case summaries)
-├── reminders/     WorkManager scheduling and notification workers
-├── ui/            screens, shared components, theme, navigation
-├── MainActivity.kt
-└── OwnlyApplication.kt
-```
+### Prerequisites
 
-## Running it locally
+- Android Studio
+- JDK 17 or newer
+- Android SDK 37
+- Git
 
-**Requirements:** Android Studio, JDK 17 or newer, Android SDK 37.
+### Installation
 
-1. Clone the repository.
-2. Create a Firebase project with **Authentication**, **Cloud Firestore**, **AI Logic** and **App Check**
-   enabled, add an Android app with the package name `com.ownly.app`, and download
-   `google-services.json` into `app/`.
-   That file is git-ignored on purpose — without it the app shows a setup screen instead of crashing.
-3. Register a debug App Check token: run the app once, copy the token from logcat, and add it under
-   **Firebase Console → App Check → Apps → Ownly → Manage debug tokens**. The demo token in
-   `app/src/debug/res/values/strings.xml` is disabled after the capstone and won't work for you.
-4. Build and install:
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Aman-Sharma-267/ownly.git
+   cd ownly
+   ```
+
+2. Open the project in Android Studio and let Gradle sync.
+
+3. Create a Firebase project with **Authentication**, **Cloud Firestore**, **AI Logic** and
+   **App Check** enabled, then add an Android app with the package name `com.ownly.app` and download
+   `google-services.json` into the `app/` folder.
+
+   That file is git-ignored on purpose. Without it the app shows a setup screen instead of crashing.
+
+4. Register a debug App Check token: run the app once, copy the token from logcat, and add it under
+   **Firebase Console → App Check → Apps → Ownly → Manage debug tokens**.
+
+   The demo token in `app/src/debug/res/values/strings.xml` was revoked after the capstone and will
+   not work for you — use your own.
+
+5. Build and install:
 
    ```bash
    ./gradlew assembleDebug
    adb install -r app/build/outputs/apk/debug/app-debug.apk
    ```
 
-The app is light-theme only, in the brand palette (navy `#002444`, teal `#00D5C5`).
+## 📂 Project Structure
 
-## Notes
+```text
+ownly/
+├── app/
+│   ├── src/main/java/com/ownly/app/
+│   │   ├── data/          models, repositories, auth, AI (Gemini, invoice parser, case summaries)
+│   │   ├── reminders/     WorkManager scheduling and notification workers
+│   │   └── ui/            screens, shared components, theme, navigation
+│   └── src/debug/         debug-only App Check configuration
+├── gradle/
+├── build.gradle.kts
+├── settings.gradle.kts
+└── README.md
+```
 
-- Only extracted invoice text leaves the device; invoice photos are never uploaded to the AI service.
-- AI suggestions are never saved automatically — you confirm each one.
-- This project uses the Spark (free) plan: no Cloud Storage and no paid Cloud Functions.
+## 🔒 Security & Privacy
 
-## Developer
+- Firestore data is scoped to the signed-in user; security rules require authentication.
+- Only the extracted invoice text is sent to the AI service — invoice photos never leave the device.
+- AI suggestions are never saved automatically; the user confirms each one.
+- `google-services.json` and `local.properties` are git-ignored and are not part of the repository.
+- Firebase App Check limits AI requests to genuine builds of the app.
+
+## 🗺️ Future Enhancements
+
+- Signed release builds and a Play Store listing.
+- Offline-first caching for products and cases.
+- Hindi and regional-language support.
+- Better invoice parsing for multi-page bills and e-invoices.
+- Exporting a case timeline as a PDF for consumer-forum submissions.
+
+## 🤝 Contributing
+
+This is a college capstone project, but suggestions and feedback are welcome. Fork the repository,
+create a branch, make your changes and open a pull request.
+
+## 👨‍💻 Developer
 
 **Aman Sharma**
 GitHub: [@Aman-Sharma-267](https://github.com/Aman-Sharma-267)
 
-## License
+## 📄 License
 
 All rights reserved. The Google and WhatsApp marks belong to their respective owners and are used
 here only to identify the sign-in and helpline services.
